@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Shopify Automator Pro V1.0{% endblock %}</title>
+    <!-- Dynamic SVG Favicon: '📦' -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&family=JetBrains+Mono&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            /* Premium light grayish background */
+            --sidebar-bg: #ffffff;
+            --accent-blue: #3b82f6;
+            --accent-light: #e9f2ff;
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+            --sidebar-width: 260px;
+            --top-bar-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside.sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo-box {
+            padding: 0 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 40px;
+        }
+
+        .logo-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-main i {
+            font-size: 28px;
+            color: var(--accent-blue);
+            background: var(--accent-light);
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .logo-main h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.2;
+        }
+
+        .premium-tag {
+            font-size: 10px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-left: 42px;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0 12px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: var(--text-dim);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .nav-item a:hover {
+            color: var(--text-main);
+            background: #f1f5f9;
+        }
+
+        .nav-item.active a {
+            background: #eff6ff;
+            color: var(--accent-blue);
+        }
+
+        .nav-item.logout {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+        }
+
+        .nav-item.logout a {
+            color: #ef4444;
+        }
+
+        .nav-item.logout a:hover {
+            background: #fff1f2;
+        }
+
+        /* Main Area */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: var(--top-bar-height);
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .page-title h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .notif-btn {
+            color: var(--text-dim);
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 8px;
+            height: 8px;
+            background: var(--error);
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 1px solid var(--border-color);
+            padding-left: 24px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-light);
+        }
+
+        .user-meta {
+            text-align: right;
+        }
+
+        .user-meta .name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .user-meta .role {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 40px;
+        }
+
+        /* Helper Components */
+        .glass-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Form Components */
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            font-size: 14px;
+            color: var(--text-main);
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px var(--accent-light);
+        }
+
+        .form-control:disabled {
+            background: #f8fafc;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Hide Sidebar on login pages */
+        .no-sidebar aside.sidebar,
+        .no-sidebar .top-bar {
+            display: none;
+        }
+
+        .no-sidebar .main-wrapper {
+            margin-left: 0;
+        }
+
+        /* Notifications Dropdown */
+        .notif-container {
+            position: relative;
+        }
+
+        .notif-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            width: 320px;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .notif-dropdown.show {
+            display: block;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .notif-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+
+        .notif-header h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .mark-read-btn {
+            font-size: 11px;
+            color: var(--accent-blue);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .notif-list {
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            gap: 12px;
+            transition: background 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .notif-item:hover {
+            background: #f8fafc;
+        }
+
+        .notif-item.unread {
+            background: #f0f7ff;
+        }
+
+        .notif-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .icon-info {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .icon-success {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .icon-warning {
+            background: #fffbeb;
+            color: #f59e0b;
+        }
+
+        .icon-error {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        .notif-content {
+            flex-grow: 1;
+        }
+
+        .notif-msg {
+            font-size: 12px;
+            color: #374151;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .notif-time {
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .notif-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    <div class="app-shell">
+        {% block sidebar %}
+        <aside class="sidebar">
+            <div class="logo-box">
+                <div class="logo-main">
+                    <i class="ph ph-robot"></i>
+                    <h1>Shopify Product<br>Automator</h1>
+                </div>
+                <div class="premium-tag">Product Tool v1.0</div>
+            </div>
+
+            <ul class="nav-list" style="display: flex; flex-direction: column; height: calc(100% - 140px);">
+                <li class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <a href="/"><i class="ph ph-grid-four"></i> Dashboard</a>
+                </li>
+                <li class="nav-item {% if active_page == 'history' %}active{% endif %}">
+                    <a href="/history"><i class="ph ph-clock-counter-clockwise"></i> History</a>
+                </li>
+                <li class="nav-item {% if active_page == 'failed' %}active{% endif %}">
+                    <a href="/failed-products"><i class="ph ph-warning-circle"></i> Failed Products</a>
+                </li>
+
+                <li class="nav-item {% if active_page == 'guide' %}active{% endif %}">
+                    <a href="/guide"><i class="ph ph-book-open"></i> Setup Guide</a>
+                </li>
+
+                <li class="nav-item {% if active_page == 'settings' %}active{% endif %}" style="margin-top: 12px;">
+                    <a href="/settings"><i class="ph ph-gear"></i> Settings</a>
+                </li>
+
+                <li class="nav-item logout" style="margin-top: auto;">
+                    <a href="/logout"><i class="ph ph-sign-out"></i> Logout</a>
+                </li>
+            </ul>
+
+        </aside>
+        {% endblock %}
+
+        <div class="main-wrapper">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h2>{% block page_header %}Dashboard{% endblock %}</h2>
+                </div>
+                <div class="top-actions">
+                    <div class="notif-container">
+                        <div class="notif-btn" id="notif-toggle">
+                            <i class="ph ph-bell"></i>
+                            {% if unread_count > 0 %}
+                            <div class="notif-dot"></div>
+                            {% endif %}
+                        </div>
+
+                        <div class="notif-dropdown" id="notif-dropdown">
+                            <div class="notif-header">
+                                <h4>Notifications</h4>
+                                <span class="mark-read-btn" id="mark-all-read">Mark all as read</span>
+                            </div>
+                            <div class="notif-list" id="notif-list">
+                                {% for n in unread_notifications %}
+                                <div class="notif-item unread">
+                                    <div class="notif-icon icon-{{ n.type }}">
+                                        {% if n.type == 'success' %}<i class="ph ph-check-circle"></i>
+                                        {% elif n.type == 'error' %}<i class="ph ph-warning-circle"></i>
+                                        {% elif n.type == 'warning' %}<i class="ph ph-warning"></i>
+                                        {% else %}<i class="ph ph-info"></i>{% endif %}
+                                    </div>
+                                    <div class="notif-content">
+                                        <div class="notif-msg">{{ n.message }}</div>
+                                        <div class="notif-time">{{ n.timestamp.strftime('%H:%M %p') }}</div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="notif-empty">
+                                    <i class="ph ph-bell-slash"
+                                        style="font-size:32px; display:block; margin-bottom:10px"></i>
+                                    No new notifications
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-chip">
+                        <div class="user-meta">
+                            <div class="name">{{ current_user.username|capitalize if current_user.is_authenticated else
+                                "Guest" }}</div>
+                            <div class="role">Administrator</div>
+                        </div>
+                        <img src="https://ui-avatars.com/api/?name={{ current_user.username if current_user.is_authenticated else 'Guest' }}&background=e9f2ff&color=3b82f6"
+                            class="user-avatar" alt="User">
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Notification Dropdown Toggle
+        const notifBtn = document.getElementById('notif-toggle');
+        const notifDropdown = document.getElementById('notif-dropdown');
+        const markReadBtn = document.getElementById('mark-all-read');
+
+        if (notifBtn) {
+            notifBtn.onclick = (e) => {
+                e.stopPropagation();
+                notifDropdown.classList.toggle('show');
+            };
+        }
+
+        document.onclick = (e) => {
+            if (notifDropdown && !notifDropdown.contains(e.target)) {
+                notifDropdown.classList.remove('show');
+            }
+        };
+
+        if (markReadBtn) {
+            markReadBtn.onclick = async () => {
+                await fetch('/notifications/mark-read', { method: 'POST' });
+                location.reload(); // Refresh to clear badges
+            };
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

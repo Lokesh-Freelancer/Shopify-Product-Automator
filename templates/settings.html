@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Automator Pro V2{% endblock %}
+
+{% block content %}
+<style>
+    /* Premium Toggle Switch Design */
+    .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+        position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #cbd5e1; transition: .4s; border-radius: 34px;
+    }
+    .slider:before {
+        position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px;
+        background-color: white; transition: .4s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--accent-blue); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .cleanup-header {
+        padding: 20px 24px; border-bottom: 1px solid var(--border-color);
+        display:flex; align-items:center; gap:16px; background:#fafafa;
+    }
+    .icon-box {
+        background: #eff6ff; padding: 10px; border-radius: 10px; color: #3b82f6;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.05);
+    }
+    .input-suffix {
+        position:absolute; right:12px; top:50%; transform:translateY(-50%);
+        font-size:12px; color:var(--text-dim); pointer-events:none;
+        background: #fff; padding-left: 4px; border-radius: 4px;
+    }
+</style>
+<div class="animate-fade" style="max-width: 900px; margin: 0 auto; padding-bottom: 40px;">
+    <header class="header-bar" style="margin-bottom: 24px;">
+        <div class="welcome-text">
+            <h2 style="display:flex; align-items:center; gap:12px; font-family:'Outfit'">
+                <div
+                    style="background:var(--accent-blue); padding:8px; border-radius:8px; color:#fff; display:flex; align-items:center;">
+                    <i class="ph ph-gear"></i>
+                </div>
+                Settings
+            </h2>
+        </div>
+    </header>
+
+    <form action="/settings" method="POST" style="display:flex; flex-direction:column; gap:24px;">
+        <!-- Card 1: Shopify Connection -->
+        <section class="glass-card" style="padding: 0; overflow:hidden;">
+            <div
+                style="padding: 24px; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; background:#fafafa;">
+                <div style="display:flex; align-items:flex-start; gap:16px;">
+                    <i class="ph ph-storefront" style="font-size: 24px; color: var(--accent-blue);"></i>
+                    <div>
+                        <h3 style="font-family:'Outfit'; font-size:16px; margin:0; color:#111827">Shopify Connection
+                        </h3>
+                        <p style="font-size:13px; color:var(--text-dim); margin:4px 0 0 0;">Manage your store
+                            connectivity and API tokens</p>
+                    </div>
+                </div>
+                <div id="connection-badge"
+                    style="background:#f1f5f9; color:#64748b; font-size:11px; font-weight:700; padding:4px 12px; border-radius:12px; letter-spacing:0.5px; display:flex; align-items:center; gap:4px;">
+                    <i class="ph ph-spinner animate-spin"></i> CHECKING
+                </div>
+            </div>
+            <div style="padding: 24px; display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label style="font-weight: 500;">Shopify Store URL</label>
+                    <input type="text" name="shopify_url" class="form-control" value="{{ shopify_url }}"
+                        placeholder="mystore.myshopify.com" required>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Access Token</label>
+                    <input type="password" name="shopify_token" class="form-control"
+                        placeholder="Enter Shopify Access Token" value="****************">
+                </div>
+                <div style="grid-column: 1 / -1; margin-top: 8px; display: flex; align-items: center; gap: 16px;">
+                    <button type="button" id="test-connection-btn" class="form-control"
+                        style="width: 180px; background:#fff; color:var(--accent-blue); border:1px solid var(--accent-blue); font-weight: 500;cursor: pointer;">
+                        <i class="ph ph-arrows-left-right"></i> Test Connection
+                    </button>
+                    <span id="connection-status" style="font-size: 13px;"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Card 2: Scraper Settings -->
+        <section class="glass-card" style="padding: 0; overflow:hidden;">
+            <div
+                style="padding: 24px; border-bottom: 1px solid var(--border-color); background:#fafafa; display:flex; align-items:flex-start; gap:16px;">
+                <i class="ph ph-magnifying-glass" style="font-size: 24px; color: var(--accent-blue);"></i>
+                <div>
+                    <h3 style="font-family:'Outfit'; font-size:16px; margin:0; color:#111827">Scraper Settings</h3>
+                    <p style="font-size:13px; color:var(--text-dim); margin:4px 0 0 0;">Configure Yorkwall
+                        authentication and scraping performance</p>
+                </div>
+            </div>
+            <div style="padding: 24px; display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label style="font-weight: 500;">Yorkwall Username</label>
+                    <input type="text" name="yorkwall_user" class="form-control" value="{{ yorkwall_user }}"
+                        placeholder="Yorkwall account email" required>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Yorkwall Password</label>
+                    <input type="password" name="yorkwall_pass" class="form-control" value="****************">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Max Concurrent Scrapers</label>
+                    <div style="position:relative;">
+                        <input type="number" name="scraper_workers" class="form-control" min="1" max="10"
+                            value="{{ scraper_workers }}" required>
+                        <span
+                            style="position:absolute; right:12px; top:11px; font-size:13px; color:var(--text-dim);">instances</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Request Delay (seconds)</label>
+                    <div style="position:relative;">
+                        <input type="number" step="0.5" name="scraper_delay" class="form-control" min="0" max="10"
+                            value="{{ scraper_delay }}" required>
+                        <span
+                            style="position:absolute; right:12px; top:11px; font-size:13px; color:var(--text-dim);">sec</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Card 3: Automation Defaults -->
+        <section class="glass-card" style="padding: 0; overflow:hidden;">
+            <div
+                style="padding: 24px; border-bottom: 1px solid var(--border-color); background:#fafafa; display:flex; align-items:flex-start; gap:16px;">
+                <i class="ph ph-arrows-clockwise" style="font-size: 24px; color: var(--accent-blue);"></i>
+                <div>
+                    <h3 style="font-family:'Outfit'; font-size:16px; margin:0; color:#111827">Automation Defaults</h3>
+                    <p style="font-size:13px; color:var(--text-dim); margin:4px 0 0 0;">Set fallback values for new
+                        product creations</p>
+                </div>
+            </div>
+            <div style="padding: 24px; display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label style="font-weight: 500;">Automation Engine Mode <span style="background:var(--accent-blue); color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:8px;">NEW</span></label>
+                    <select name="api_mode" class="form-control" style="appearance:none; border:2px solid var(--accent-blue);">
+                        <option value="REST" {% if api_mode=='REST' %}selected{% endif %}>REST Engine (Stable Performance - Max 100 Variants)</option>
+                        <option value="GRAPHQL" {% if api_mode=='GRAPHQL' %}selected{% endif %}>GraphQL Engine (High Performance V1.0 - Unlimited Variants)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Default Inventory Quantity</label>
+                    <input type="number" name="default_inventory" class="form-control" value="{{ default_inventory }}">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Default Product Status</label>
+                    <select name="default_status" class="form-control" style="appearance:none;">
+                        <option value="Active" {% if default_status=='Active' %}selected{% endif %}>Active</option>
+                        <option value="Draft" {% if default_status=='Draft' %}selected{% endif %}>Draft</option>
+                        <option value="Archived" {% if default_status=='Archived' %}selected{% endif %}>Archived
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Default Vendor</label>
+                    <input type="text" name="default_vendor" class="form-control" value="{{ default_vendor }}">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Default Product Type</label>
+                    <input type="text" name="default_type" class="form-control" value="{{ default_type }}">
+                </div>
+            </div>
+        </section>
+
+        <!-- Card 4: Premium Auto Cleanup (Redesigned) -->
+        <section class="glass-card" style="padding: 0; overflow:hidden;">
+            <div class="cleanup-header">
+                <div class="icon-box">
+                    <i class="ph ph-trash" style="font-size: 20px;"></i>
+                </div>
+                <div>
+                    <h3 style="font-family:'Outfit'; font-size:16px; margin:0; color:#1e293b; font-weight:600;">Auto Cleanup</h3>
+                    <p style="font-size:13px; color:var(--text-dim); margin:2px 0 0 0;">Automate background maintenance of logs and history</p>
+                </div>
+            </div>
+            
+            <div style="padding: 24px;">
+                <!-- Toggle Row -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9;">
+                    <div>
+                        <h4 style="font-size: 14px; font-weight: 600; margin: 0; color: #1e293b;">Enable Auto Cleanup</h4>
+                        <p style="font-size: 13px; color: var(--text-dim); margin: 4px 0 0 0;">Automatically delete old system logs and historical data</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="cleanup_enabled" {% if cleanup_enabled %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Inputs Row -->
+                <div style="display:grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="font-weight: 500;">Cleanup Frequency</label>
+                        <select id="cleanup_frequency" name="cleanup_frequency" class="form-control" onchange="toggleScheduleFields()">
+                            <option value="Daily" {% if cleanup_frequency == 'Daily' %}selected{% endif %}>Daily</option>
+                            <option value="Weekly" {% if cleanup_frequency == 'Weekly' %}selected{% endif %}>Weekly</option>
+                            <option value="Monthly" {% if cleanup_frequency == 'Monthly' %}selected{% endif %}>Monthly</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dynamic Schedule Row -->
+                <div id="schedule_container" style="display:grid; grid-template-columns: 1fr; gap: 24px;">
+                    <!-- Daily: Time -->
+                    <div id="group_time" class="form-group schedule-group" style="display:none;">
+                        <label style="font-weight: 500;">Execution Time (Local)</label>
+                        <input type="time" name="cleanup_time" class="form-control" value="{{ cleanup_time }}">
+                        <p style="font-size: 11px; color: var(--text-dim); margin-top: 4px;">Select the exact time to run maintenance daily.</p>
+                    </div>
+
+                    <!-- Weekly: Day -->
+                    <div id="group_day" class="form-group schedule-group" style="display:none;">
+                        <label style="font-weight: 500;">Execution Day</label>
+                        <select name="cleanup_day" class="form-control" style="appearance:none;">
+                            {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                                <option value="{{ day }}" {% if cleanup_day == day %}selected{% endif %}>Every {{ day }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Monthly: Date -->
+                    <div id="group_date" class="form-group schedule-group" style="display:none;">
+                        <label style="font-weight: 500;">Execution Date</label>
+                        <select name="cleanup_date" class="form-control" style="appearance:none;">
+                            {% for d in range(1, 32) %}
+                                <option value="{{ d }}" {% if cleanup_date == d %}selected{% endif %}>Day {{ d }} of Month</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Email Notification Settings Card -->
+        <section class="glass-card" style="padding: 0; overflow:hidden;">
+            <div
+                style="padding: 24px; border-bottom: 1px solid var(--border-color); display:flex; align-items:center; gap:16px; background:#fafafa;">
+                <i class="ph ph-envelope-simple" style="font-size: 24px; color: #8b5cf6;"></i>
+                <div>
+                    <h3 style="font-family:'Outfit'; font-size:16px; margin:0; color:#111827">Email Notifications</h3>
+                    <p style="font-size:13px; color:var(--text-dim); margin:4px 0 0 0;">Get notified when a sync
+                        completes or fails</p>
+                </div>
+            </div>
+            <div style="padding: 24px; display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label style="font-weight: 500;">SMTP Host</label>
+                    <input type="text" name="smtp_host" class="form-control" value="{{ smtp_host }}"
+                        placeholder="smtp.gmail.com">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">SMTP Port</label>
+                    <input type="number" name="smtp_port" class="form-control" value="{{ smtp_port }}"
+                        placeholder="587">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Sender Email</label>
+                    <input type="email" name="smtp_user" class="form-control" value="{{ smtp_user }}"
+                        placeholder="yourmail@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Sender App Password</label>
+                    <input type="password" name="smtp_pass" class="form-control" value="****************"
+                        placeholder="Gmail App Password">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label style="font-weight: 500;">Notify Email (Recipient)</label>
+                    <input type="email" name="notify_email" class="form-control" value="{{ notify_email }}"
+                        placeholder="admin@yourcompany.com">
+                </div>
+            </div>
+        </section>
+
+        <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:16px; align-items: center;">
+            <button type="button"
+                style="background:none; border:none; color: var(--text-dim); font-size: 14px; font-weight: 500; cursor: pointer; padding: 10px 20px; text-decoration: none;"
+                onclick="window.location.href='/dashboard'">
+                Cancel
+            </button>
+            <button type="submit" class="btn-action"
+                style="padding: 12px 32px; border-radius: 8px; background: var(--accent-blue); color: #fff; font-weight: 600; border: none; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);">
+                <i class="ph ph-floppy-disk"></i> Save Settings
+            </button>
+        </div>
+    </form>
+
+    <!-- Change Password Card (Separate Form) -->
+    <form action="/settings/change-password" method="POST" style="margin-top: 24px;">
+        <section class="glass-card" style="padding: 0; overflow:hidden;">
+            <div
+                style="padding: 24px; border-bottom: 1px solid var(--border-color); display:flex; align-items:center; gap:16px; background:#fafafa;">
+                <i class="ph ph-lock-key" style="font-size: 24px; color: #dc2626;"></i>
+                <div>
+                    <h3 style="font-family:'Outfit'; font-size:16px; margin:0; color:#111827">Change Password</h3>
+                    <p style="font-size:13px; color:var(--text-dim); margin:4px 0 0 0;">Update your admin login password
+                        securely</p>
+                </div>
+            </div>
+            <div style="padding: 24px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;">
+                <div class="form-group">
+                    <label style="font-weight: 500;">Current Password</label>
+                    <input type="password" name="current_password" class="form-control"
+                        placeholder="Enter current password" required>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">New Password</label>
+                    <input type="password" name="new_password" class="form-control" placeholder="Min. 6 characters"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 500;">Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="form-control"
+                        placeholder="Repeat new password" required>
+                </div>
+            </div>
+            <div style="padding: 0 24px 24px 24px; display: flex; justify-content: flex-end;">
+                <button type="submit"
+                    style="padding: 10px 28px; border-radius: 8px; background: #dc2626; color: #fff; font-weight: 600; border: none; cursor: pointer; font-size:14px;">
+                    <i class="ph ph-lock-key"></i> Update Password
+                </button>
+            </div>
+        </section>
+    </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleScheduleFields() {
+        const freq = document.getElementById('cleanup_frequency').value;
+        const groups = document.querySelectorAll('.schedule-group');
+        
+        // Hide all
+        groups.forEach(g => g.style.display = 'none');
+        
+        // Show specific
+        if (freq === 'Daily') {
+            document.getElementById('group_time').style.display = 'block';
+        } else if (freq === 'Weekly') {
+            document.getElementById('group_day').style.display = 'block';
+        } else if (freq === 'Monthly') {
+            document.getElementById('group_date').style.display = 'block';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        toggleScheduleFields(); // Initial show/hide
+        const badge = document.getElementById('connection-badge');
+        try {
+            const response = await fetch('/settings/test-connection', { method: 'POST' });
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                badge.style.background = '#d1fae5';
+                badge.style.color = '#065f46';
+                badge.innerHTML = '<i class="ph ph-check-circle"></i> CONNECTED';
+            } else {
+                badge.style.background = '#fee2e2';
+                badge.style.color = '#991b1b';
+                badge.innerHTML = '<i class="ph ph-x-circle"></i> DISCONNECTED';
+            }
+        } catch (error) {
+            badge.style.background = '#fee2e2';
+            badge.style.color = '#991b1b';
+            badge.innerHTML = '<i class="ph ph-warning"></i> ERROR';
+        }
+    });
+
+    document.getElementById('test-connection-btn').addEventListener('click', async function () {
+        const btn = this;
+        const status = document.getElementById('connection-status');
+        const originalText = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Testing...';
+        status.innerHTML = '';
+
+        try {
+            const response = await fetch('/settings/test-connection', { method: 'POST' });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                status.style.color = '#059669';
+                status.innerHTML = '<i class="ph ph-check-circle"></i> ' + data.message;
+            } else {
+                status.style.color = '#dc2626';
+                status.innerHTML = '<i class="ph ph-x-circle"></i> ' + data.message;
+            }
+        } catch (error) {
+            status.style.color = '#dc2626';
+            status.innerHTML = '<i class="ph ph-warning"></i> Error testing connection.';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,575 @@
+{% extends "base.html" %}
+
+{% block title %}Automation Run Details - #RUN-{{ task.id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --bg-gray: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-main: #1e293b;
+        --text-dim: #64748b;
+        --accent-blue: #3b82f6;
+        --accent-green: #10b981;
+        --accent-red: #ef4444;
+        --accent-yellow: #f59e0b;
+    }
+
+    .details-page {
+        padding: 24px;
+        background: var(--bg-gray);
+        min-height: 100vh;
+    }
+
+    /* Breadcrumbs */
+    .breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-dim);
+        margin-bottom: 32px;
+    }
+
+    .breadcrumbs a {
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .breadcrumbs a:hover {
+        color: var(--accent-blue);
+    }
+
+    /* Header */
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 32px;
+    }
+
+    .header-left h1 {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 8px;
+    }
+
+    .status-badge-refined {
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 16px;
+        border-radius: 20px;
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .header-meta {
+        font-size: 14px;
+        color: var(--text-dim);
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-action {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid var(--border-color);
+        background: #fff;
+        color: var(--text-main);
+    }
+
+    .btn-action:hover {
+        background: #f1f5f9;
+    }
+
+    .btn-retry {
+        background: var(--accent-blue);
+        color: #fff;
+        border: none;
+    }
+
+    .btn-retry:hover {
+        background: #2563eb;
+    }
+
+    /* Stats Grid */
+    .stats-grid-6 {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-mini-card {
+        background: #fff;
+        padding: 24px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-mini-card label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+
+    .stat-val-container {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .stat-val-container .val {
+        font-size: 28px;
+        font-weight: 800;
+        font-family: 'Outfit';
+        color: var(--text-main);
+    }
+
+    .stat-val-container .unit {
+        font-size: 13px;
+        font-weight: 600;
+        color: #94a3b8;
+    }
+
+    .stat-percent {
+        font-size: 13px;
+        font-weight: 700;
+        margin-left: 8px;
+    }
+
+    .perc-green {
+        color: var(--accent-green);
+    }
+
+    .perc-red {
+        color: var(--accent-red);
+    }
+
+    /* Main Layout Grid */
+    .layout-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+    }
+
+    /* Cards */
+    .glass-card-white {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* File Information */
+    .file-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+
+    .info-item label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .info-item .val {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .file-icon-blue {
+        color: var(--accent-blue);
+        font-size: 18px;
+    }
+
+    /* Table */
+    .failed-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .failed-table th {
+        text-align: left;
+        padding: 12px 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-dim);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .failed-table td {
+        padding: 16px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .error-msg {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--accent-red);
+        font-weight: 600;
+    }
+
+    /* Logs Panel */
+    .logs-panel {
+        background: #0f172a;
+        border-radius: 16px;
+        padding: 24px;
+        color: #94a3b8;
+        font-family: 'JetBrains Mono', monospace;
+        height: 600px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .logs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        color: #fff;
+    }
+
+    .logs-header h4 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+    }
+
+    .live-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--accent-green);
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+
+    .logs-content {
+        flex: 1;
+        overflow-y: auto;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .log-line {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .log-time {
+        color: #475569;
+        min-width: 80px;
+    }
+
+    .log-msg.info {
+        color: var(--accent-green);
+    }
+
+    .log-msg.error {
+        color: #f87171;
+    }
+
+    .log-msg.action {
+        color: var(--accent-blue);
+    }
+
+    .log-msg.success {
+        color: #fff;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(0.8);
+            opacity: 0.5;
+        }
+
+        70% {
+            transform: scale(1.2);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(0.8);
+            opacity: 0.5;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="details-page animate-fade">
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs">
+        <a href="/">Dashboard</a>
+        <i class="ph ph-caret-right"></i>
+        <a href="/history">Automations</a>
+        <i class="ph ph-caret-right"></i>
+        <span>Run #{{ task.id }}</span>
+    </div>
+
+    <!-- Header -->
+    <div class="details-header">
+        <div class="header-left">
+            <h1>Automation Run Details: #{{ task.id }}
+                <span class="status-badge-refined"
+                    style="background: {% if task.status == 'Success' %}#ecfdf5; color: #065f46{% elif task.status == 'Failed' %}#fef2f2; color: #991b1b{% else %}#fffbeb; color: #92400e{% endif %};">
+                    {% if task.status == 'Success' %}Completed successfully{% elif task.status == 'Failed' %}Completed
+                    with
+                    errors{% else %}Processing...{% endif %}
+                </span>
+            </h1>
+            <div class="header-meta">
+                Executed on {{ task.timestamp.strftime('%b %d, %Y') }} • Managed by Product Sync Engine
+            </div>
+        </div>
+        <div class="header-actions">
+            {% if details.failures and details.failures > 0 %}
+            <a href="/history/{{ task.id }}/export-failed" class="btn-action" style="text-decoration: none;">
+                <i class="ph ph-download-simple"></i> Download Failed SKUs CSV
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid-6">
+        <div class="stat-mini-card">
+            <label>Total Processed</label>
+            <div class="stat-val-container">
+                <span class="val">{{ details.total_products or task.result_summary.split('/')[0] if task.result_summary
+                    else '0' }}</span>
+                <span class="unit">SKUs</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <label>Products Created</label>
+            <div class="stat-val-container">
+                <span class="val">{{ details.new_creations if 'new_creations' in details else '0' }}</span>
+                <span class="stat-percent perc-green">
+                    {% if details.total_products and details.total_products > 0 %}
+                    {{ (details.new_creations / details.total_products * 100) | round | int }}%
+                    {% else %}0%{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <label>Products Updated</label>
+            <div class="stat-val-container">
+                <span class="val">{{ details.updates or '0' }}</span>
+                <span class="stat-percent" style="color: #3b82f6;">
+                    {% if details.total_products and details.total_products > 0 %}
+                    {{ (details.updates / details.total_products * 100) | round | int }}%
+                    {% else %}0%{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <label>Products Failed</label>
+            <div class="stat-val-container">
+                <span class="val">{{ details.failures or '0' }}</span>
+                <span class="stat-percent perc-red">
+                    {% if details.total_products and details.total_products > 0 %}
+                    {{ (details.failures / details.total_products * 100) | round | int }}%
+                    {% else %}0%{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <label>Images Scraped</label>
+            <div class="stat-val-container">
+                <span class="val">{{ details.total_images_scraped or '0' }}</span>
+                <span class="unit">Files</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <label>Processing Time</label>
+            <div class="stat-val-container">
+                <span class="val">{{ details.duration or 'Under 1m' }}</span>
+                <span class="unit">Total</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Layout -->
+    <div class="layout-grid">
+        <div class="layout-left">
+            <!-- File Info Card -->
+            <div class="glass-card-white">
+                <div class="card-title">File Information</div>
+                <div class="file-info-grid">
+                    <div class="info-item">
+                        <label>Source File</label>
+                        <div class="val">
+                            <i class="ph ph-file-csv file-icon-blue"></i>
+                            {{ task.filename }}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label>File Size</label>
+                        <div class="val">{{ details.file_size or '1.2 MB' }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Upload Date</label>
+                        <div class="val">{{ task.timestamp.strftime('%b %d, %Y') }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Start Time</label>
+                        <div class="val">{{ task.timestamp.strftime('%H:%M:%S') }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>End Time</label>
+                        <div class="val">{% if details.milestones %}{{ details.milestones[-1].time }}{% else
+                            %}Calculated later{% endif %}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Server Region</label>
+                        <div class="val">{{ details.region or 'Local Worker' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Failed Products Card -->
+            <div class="glass-card-white">
+                <div class="card-title">
+                    Failed Products
+                    {% if details.failures and details.failures > 0 %}
+                    <span
+                        style="font-size: 11px; background: #fff1f2; color: #be123c; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;">Requires
+                        Attention</span>
+                    {% endif %}
+                </div>
+                <table class="failed-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>PRODUCT NAME</th>
+                            <th style="width: 40%;">ERROR MESSAGE</th>
+                            <th>TIME</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in details.failed_items %}
+                        <tr>
+                            <td style="font-family: 'JetBrains Mono'; font-weight: 500;">
+                                {{ item.sku }}
+                                {% if item.count is defined and item.count > 1 %}
+                                <span
+                                    style="font-size: 10px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-left: 5px;">+{{
+                                    item.count - 1 }} more</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="font-weight: 600;">{{ item.name }}</div>
+                                {% if item.handle is defined %}
+                                <div style="font-size: 11px; color: var(--text-dim);">Handle: {{ item.handle }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="error-msg">
+                                    <i class="ph ph-warning-circle"></i>
+                                    {{ item.error }}
+                                </div>
+                            </td>
+                            <td style="color: var(--text-dim);">{{ item.time }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-dim); padding: 40px;">
+                                No failures detected in this run. Great job!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sidebar Column (Logs) -->
+        <div class="layout-right">
+            <div class="logs-panel">
+                <div class="logs-header">
+                    <h4><i class="ph ph-terminal-window"></i> Run Logs</h4>
+                    <div style="font-size: 10px; color: #475569; display: flex; align-items: center; gap: 6px;">
+                        LIVE FEED <div class="live-dot"></div>
+                    </div>
+                </div>
+                <div class="logs-content" id="task-logs">
+                    {% for log in details.milestones %}
+                    <div class="log-line">
+                        <span class="log-time">[{{ log.time }}]</span>
+                        <span class="log-msg {{ log.type }}">{{ log.message }}</span>
+                    </div>
+                    {% else %}
+                    <div class="log-line">
+                        <span class="log-time">[{{ task.timestamp.strftime('%H:%M:%S') }}]</span>
+                        <span class="log-msg info">INFO: Run #{{ task.id }} initiated by administrator</span>
+                    </div>
+                    <div class="log-line">
+                        <span class="log-time">[{{ task.timestamp.strftime('%H:%M:%S') }}]</span>
+                        <span class="log-msg success">File uploaded: {{ task.filename }}</span>
+                    </div>
+                    <div class="log-line">
+                        <span class="log-time">[{{ task.timestamp.strftime('%H:%M:%S') }}]</span>
+                        <span class="log-msg action">ACTION: Connecting to Shopify API...</span>
+                    </div>
+                    {% if task.status == 'Success' %}
+                    <div class="log-line">
+                        <span class="log-time">[{{ task.timestamp.strftime('%H:%M:%S') }}]</span>
+                        <span class="log-msg success">SUCCESS: Sync completed successfully.</span>
+                    </div>
+                    {% elif task.status == 'Failed' %}
+                    <div class="log-line">
+                        <span class="log-time">[{{ task.timestamp.strftime('%H:%M:%S') }}]</span>
+                        <span class="log-msg error">ERROR: Sync interrupted with mistakes.</span>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

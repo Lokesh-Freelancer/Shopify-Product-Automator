@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Shopify Product Automator{% endblock %}
+
+{% block body_class %}no-sidebar{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Reset and Typography */
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f7fa !important;
+        /* Soft light background */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+        color: #1a1a1b;
+    }
+
+    /* Main Container for the floating card */
+    .login-wrapper {
+        width: 100%;
+        max-width: 960px;
+        background: #fff;
+        border-radius: 24px;
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        overflow: hidden;
+        box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.05);
+        margin: 20px;
+    }
+
+    /* Left Branding Panel */
+    .login-brand-panel {
+        background-color: #e9f2ff;
+        /* The exact light blue from the image */
+        padding: 80px 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .icon-box-white {
+        background: white;
+        width: 72px;
+        height: 72px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.03);
+        margin-bottom: 40px;
+    }
+
+    .icon-box-white svg {
+        width: 40px;
+        height: 40px;
+        color: #3b82f6;
+    }
+
+    .login-brand-panel h2 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        color: #111827;
+        margin-bottom: 16px;
+        letter-spacing: -0.5px;
+    }
+
+    .login-brand-panel p {
+        color: #4b5563;
+        font-size: 15px;
+        line-height: 1.6;
+        max-width: 270px;
+        margin: 0 auto;
+    }
+
+    .network-accent {
+        margin-top: 60px;
+        opacity: 0.8;
+    }
+
+    /* Right Form Panel */
+    .login-form-panel {
+        padding: 60px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .app-brand-identity {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 48px;
+    }
+
+    .folder-icon-bg {
+        background: #3b82f6;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .app-brand-identity span {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+        color: #111827;
+    }
+
+    .form-heading {
+        margin-bottom: 32px;
+    }
+
+    .form-heading h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+
+    .form-heading p {
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    /* Input Styling */
+    .input-row {
+        margin-bottom: 24px;
+    }
+
+    .input-row label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .premium-input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #111827;
+        background: #fff;
+        transition: all 0.2s;
+    }
+
+    .premium-input::placeholder {
+        color: #9ca3af;
+    }
+
+    .premium-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.05);
+    }
+
+    .extra-form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        margin-bottom: 32px;
+    }
+
+    .remember-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #4b5563;
+        cursor: pointer;
+    }
+
+    .remember-container input {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1px solid #d1d5db;
+    }
+
+    .forgot-link {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .login-submit-btn {
+        width: 100%;
+        background-color: #3b82f6;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: background 0.2s ease;
+    }
+
+    .login-submit-btn:hover {
+        background-color: #2563eb;
+    }
+
+    .no-account-prompt {
+        text-align: center;
+        margin-top: 32px;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    .no-account-prompt a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* Global Footer */
+    .site-footer {
+        position: fixed;
+        bottom: 24px;
+        left: 0;
+        width: 100%;
+        padding: 0 48px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #9ca3af;
+    }
+
+    .site-footer-links {
+        display: flex;
+        gap: 24px;
+    }
+
+    .site-footer-links a {
+        color: #9ca3af;
+        text-decoration: none;
+    }
+
+    /* UI Animation */
+    .animate-in {
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Alert Styling */
+    .alert-box {
+        background-color: #fef2f2;
+        border: 1px solid #fee2e2;
+        color: #b91c1c;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Mobile Responsive Hooks */
+    @media (max-width: 900px) {
+        .login-wrapper {
+            grid-template-columns: 1fr;
+            max-width: 440px;
+            margin: 20px;
+        }
+
+        .login-brand-panel {
+            display: none;
+        }
+
+        .login-form-panel {
+            padding: 48px 32px;
+        }
+
+        .site-footer {
+            position: relative;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            gap: 12px;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div class="login-wrapper animate-in">
+    <!-- Branding Side -->
+    <div class="login-brand-panel">
+        <div class="icon-box-white">
+            <!-- Gear Icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+                <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z">
+                </path>
+            </svg>
+        </div>
+        <h2>Streamline Your Store</h2>
+        <p>Automate your inventory, orders, and customer sync with one powerful dashboard.</p>
+
+        <div class="network-accent">
+            <!-- Node Icon -->
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#a5c9ff" stroke-width="1.5">
+                <circle cx="12" cy="12" r="3" fill="#3b82f6" fill-opacity="0.1" />
+                <circle cx="12" cy="4" r="2.5" />
+                <circle cx="4" cy="12" r="2.5" />
+                <circle cx="20" cy="12" r="2.5" />
+                <circle cx="12" cy="20" r="2.5" />
+                <line x1="12" y1="6.5" x2="12" y2="9" />
+                <line x1="12" y1="15" x2="12" y2="17.5" />
+                <line x1="6.5" y1="12" x2="9" y2="12" />
+                <line x1="15" y1="12" x2="17.5" y2="12" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- Form Side -->
+    <div class="login-form-panel">
+        <div class="app-brand-identity">
+            <div class="folder-icon-bg">
+                <i class="ph ph-folder-notch-open"></i>
+            </div>
+            <span>Shopify Product Automator</span>
+        </div>
+
+        <div class="form-heading">
+            <h1>Login to Automation Dashboard</h1>
+            <p>Enter your credentials to access your workspace</p>
+        </div>
+
+        {% if error %}
+        <div class="alert-box">
+            <i class="ph ph-warning-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login">
+            <div class="input-row">
+                <label>Email</label>
+                <input type="text" name="username" class="premium-input" placeholder="name@company.com" required
+                    autofocus>
+            </div>
+
+            <div class="input-row">
+                <label>Password</label>
+                <input type="password" name="password" class="premium-input" placeholder="••••••••" required>
+            </div>
+
+            <div class="extra-form-actions">
+                <label class="remember-container">
+                    <input type="checkbox" name="remember">
+                    <span>Remember me</span>
+                </label>
+                <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="login-submit-btn">
+                Login <i class="ph ph-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="no-account-prompt">
+            Don't have an account? <a href="#">Request Access</a>
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div>© 2024 Shopify Product Automator. All rights reserved.</div>
+    <div class="site-footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Support</a>
+    </div>
+</footer>
+{% endblock %}

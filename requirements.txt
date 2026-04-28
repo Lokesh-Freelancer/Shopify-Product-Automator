@@ -1,0 +1,8 @@
+flask
+flask-login
+flask-sqlalchemy
+pandas
+openpyxl
+python-dotenv
+playwright
+aiohttp

@@ -1,0 +1,639 @@
+{% extends "base.html" %}
+
+{% block title %}History - Shopify Product Automator{% endblock %}
+{% block page_header %}History{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Filters section */
+    .filter-card {
+        background: #fff;
+        padding: 24px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 24px;
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .filter-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .filter-input-wrapper i {
+        position: absolute;
+        left: 14px;
+        color: var(--text-dim);
+        font-size: 18px;
+    }
+
+    .filter-input-wrapper input,
+    .filter-input-wrapper select {
+        width: 100%;
+        padding: 12px 14px 12px 42px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 14px;
+        background: #fcfdfe;
+        transition: all 0.2s;
+    }
+
+    .filter-input-wrapper input:focus {
+        border-color: var(--accent-blue);
+        outline: none;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .btn-apply {
+        background: var(--accent-blue);
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-apply:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+
+    /* History Table */
+    .table-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        padding: 18px 24px;
+        background: #f8fafc;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-table td {
+        padding: 20px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        vertical-align: middle;
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .task-id {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        color: var(--text-dim);
+        background: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .file-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .file-name {
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .file-size {
+        font-size: 11px;
+        color: var(--text-dim);
+    }
+
+    .metric-cell {
+        display: flex;
+        gap: 12px;
+    }
+
+    .metric-sub {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 60px;
+    }
+
+    .metric-val {
+        font-size: 15px;
+        font-weight: 700;
+        font-family: 'Outfit';
+    }
+
+    .metric-label {
+        font-size: 10px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .duration {
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-pill::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+
+    .pill-completed {
+        background: #ecfdf5;
+        color: #10b981;
+    }
+
+    .pill-completed::before {
+        background: #10b981;
+    }
+
+    .pill-running {
+        background: #eff6ff;
+        color: #3b82f6;
+    }
+
+    .pill-running::before {
+        background: #3b82f6;
+        animation: pulse 1.5s infinite;
+    }
+
+    .pill-failed {
+        background: #fef2f2;
+        color: #ef4444;
+    }
+
+    .pill-failed::before {
+        background: #ef4444;
+    }
+
+    .view-details-btn {
+        color: var(--accent-blue);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: opacity 0.2s;
+    }
+
+    .view-details-btn:hover {
+        opacity: 0.7;
+        text-decoration: underline;
+    }
+
+    .pagination {
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fff;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .pagination-info {
+        font-size: 13px;
+        color: var(--text-dim);
+    }
+
+    .pagination-btns {
+        display: flex;
+        gap: 10px;
+    }
+
+    .pag-btn {
+        padding: 8px 16px;
+        border: 1px solid var(--border-color);
+        background: #fff;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pag-btn:hover:not(.disabled) {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    .pag-btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: #f1f5f9;
+        color: var(--text-dim);
+    }
+
+    .pag-current {
+        font-size: 13px;
+        color: var(--text-dim);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+    }
+
+    /* Bottom Stats */
+    .history-stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .stat-mini-card {
+        background: #fff;
+        padding: 24px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .icon-blue {
+        background: #eff6ff;
+        color: #3b82f6;
+    }
+
+    .icon-green {
+        background: #ecfdf5;
+        color: #10b981;
+    }
+
+    .icon-red {
+        background: #fef2f2;
+        color: #ef4444;
+    }
+
+    .stat-mini-info h3 {
+        font-size: 24px;
+        font-weight: 800;
+        font-family: 'Outfit';
+        color: var(--text-main);
+    }
+
+    .stat-mini-info p {
+        font-size: 13px;
+        color: var(--text-dim);
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .stat-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 8px;
+    }
+
+    .badge-green {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(0.9);
+            opacity: 0.7;
+        }
+
+        70% {
+            transform: scale(1.2);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(0.9);
+            opacity: 0.7;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <div class="filter-group">
+            <label>Search by file name</label>
+            <div class="filter-input-wrapper">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="file-search" placeholder="e.g. spring_collection_2024.csv"
+                    onkeyup="filterTable()">
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>Status</label>
+            <div class="filter-input-wrapper">
+                <i class="ph ph-funnel"></i>
+                <select id="status-filter" onchange="filterTable()">
+                    <option value="all">All Status</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Running">Running</option>
+                    <option value="Failed">Failed</option>
+                </select>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>Date Range</label>
+            <div class="filter-input-wrapper">
+                <i class="ph ph-calendar"></i>
+                <input type="text" placeholder="Last 30 Days" readonly>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: flex-end;">
+            {% if history|length > 0 %}
+            <form action="{{ url_for('clear_history') }}" method="POST"
+                onsubmit="return confirm('🚨 Are you sure you want to completely erase all historical tasks and statistics?');"
+                style="margin: 0;">
+                <button type="submit" class="btn-apply"
+                    style="background: #fff; border: 1px solid #fee2e2; color: #ef4444;">
+                    <i class="ph ph-trash"></i> Reset Data
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- History Table Card -->
+    <div class="table-card">
+        <table class="history-table" id="historyTable">
+            <thead>
+                <tr>
+                    <th>RUN ID</th>
+                    <th>FILE NAME</th>
+                    <th>TOTAL PRODUCTS</th>
+                    <th>SUCCESS/FAIL</th>
+                    <th>DATE</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in history %}
+                {% set details = task.details_json | from_json if task.details_json else {} %}
+                <tr class="history-row-item">
+                    <td><span class="task-id">#RUN-{{ task.id }}</span></td>
+                    <td>
+                        <div class="file-cell">
+                            <span class="file-name">{{ task.filename }}</span>
+                            <span class="file-size">{{ task.timestamp | timeago }}</span>
+                        </div>
+                    </td>
+                    <td style="font-weight: 700; font-family: 'Outfit';">
+                        {% if task.status == 'Failed' and not details.total_products %}
+                            <span style="color:var(--error); font-size: 11px;">ERROR</span>
+                        {% else %}
+                            {{ details.total_products or '0' }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="metric-cell">
+                            {% if task.status == 'Failed' and not details.new_creations %}
+                                <span style="color:var(--text-dim); font-size: 11px; font-style: italic;">No data available due to crash</span>
+                            {% else %}
+                                <div class="metric-sub">
+                                    <span class="metric-val" style="color:var(--success)">{{ details.new_creations|default('0') }}</span>
+                                    <span class="metric-label">CREATED</span>
+                                </div>
+                                <div class="metric-sub">
+                                    <span class="metric-val" style="color:var(--primary)">{{ details.updates|default('0') }}</span>
+                                    <span class="metric-label">UPDATED</span>
+                                </div>
+                                <div class="metric-sub">
+                                    <span class="metric-val" style="color:var(--error)">{{ details.failures|default('0') }}</span>
+                                    <span class="metric-label">FAILED</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td style="color:var(--text-dim); font-size: 13px;">
+                        {{ task.timestamp.strftime('%b %d, %Y') }}
+                    </td>
+                    <td>
+                        <span
+                            class="status-pill {% if task.status == 'Success' %}pill-completed{% elif task.status == 'Processing' %}pill-running{% else %}pill-failed{% endif %}">
+                            {{ 'Completed' if task.status == 'Success' else task.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/history/{{ task.id }}" class="view-details-btn">View Details</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:100px; color:var(--text-dim)">
+                        <i class="ph ph-folder-open"
+                            style="font-size: 48px; display:block; margin-bottom:16px; opacity:0.3"></i>
+                        No automation history found yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination">
+            <div class="pagination-info">
+                Showing {{ (pagination.page - 1) * pagination.per_page + 1 }}
+                to {{ [pagination.page * pagination.per_page, pagination.total]|min }}
+                of {{ pagination.total }} runs
+            </div>
+            <div class="pagination-btns">
+                <a href="{{ url_for('history', page=pagination.prev_num) }}"
+                    class="pag-btn {{ 'disabled' if not pagination.has_prev }}" {% if not pagination.has_prev
+                    %}onclick="return false;" {% endif %}>
+                    <i class="ph ph-caret-left"></i> Previous
+                </a>
+
+                <span class="pag-current">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+
+                <a href="{{ url_for('history', page=pagination.next_num) }}"
+                    class="pag-btn {{ 'disabled' if not pagination.has_next }}" {% if not pagination.has_next
+                    %}onclick="return false;" {% endif %}>
+                    Next <i class="ph ph-caret-right"></i>
+                </a>
+            </div>
+        </div>
+        {% elif history|length > 0 %}
+        <div class="pagination">
+            <div class="pagination-info">Showing all {{ history|length }} runs</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- System Global Stats -->
+    <div class="history-stats-row" style="margin-bottom: 20px; grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-mini-card">
+            <div class="stat-icon-box" style="background: #fdf2f8; color: #db2777;">
+                <i class="ph ph-file-arrow-up"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total Files Uploaded</p>
+                <h3>{{ stats.total_tasks }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">Total automation runs</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <div class="stat-icon-box" style="background: #f0fdf4; color: #16a34a;">
+                <i class="ph ph-barcode"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total SKUs Processed</p>
+                <h3>{{ stats.total_skus }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">Individual variant syncs</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <div class="stat-icon-box" style="background: #fff7ed; color: #ea580c;">
+                <i class="ph ph-image"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total Images Scraped</p>
+                <h3>{{ stats.total_images }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">Successful asset recoveries</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Stat Cards -->
+    <div class="history-stats-row">
+        <div class="stat-mini-card">
+            <div class="stat-icon-box icon-blue">
+                <i class="ph ph-list-checks"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total Products Processed</p>
+                <h3>{{ stats.total_processed }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">Unique Products across all runs</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <div class="stat-icon-box icon-green">
+                <i class="ph ph-check-circle"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total Products Created</p>
+                <h3>{{ stats.total_created }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">New additions to store</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <div class="stat-icon-box icon-blue" style="background: #eff6ff; color: #3b82f6;">
+                <i class="ph ph-arrows-clockwise"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total Products Updated</p>
+                <h3>{{ stats.total_updated }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">Success rate (All Syncs)</span>
+            </div>
+        </div>
+        <div class="stat-mini-card">
+            <div class="stat-icon-box icon-red">
+                <i class="ph ph-warning-circle"></i>
+            </div>
+            <div class="stat-mini-info">
+                <p>Total Failed Products</p>
+                <h3>{{ stats.total_failed }}</h3>
+                <span style="font-size: 11px; color: var(--text-dim);">Requires manual review</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        const searchText = document.getElementById('file-search').value.toLowerCase();
+        const statusValue = document.getElementById('status-filter').value;
+        const table = document.getElementById('historyTable');
+        const rows = table.getElementsByClassName('history-row-item');
+
+        for (let row of rows) {
+            const fileName = row.getElementsByClassName('file-name')[0].innerText.toLowerCase();
+            const statusLabel = row.getElementsByClassName('status-pill')[0].innerText.trim();
+
+            const matchesSearch = fileName.includes(searchText);
+            const matchesStatus = (statusValue === 'all' || statusLabel === statusValue ||
+                (statusValue === 'Completed' && statusLabel === 'Completed'));
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        }
+    }
+
+
+</script>
+{% endblock %}

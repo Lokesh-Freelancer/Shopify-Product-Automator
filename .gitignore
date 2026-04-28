@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# Project Specific
+.env
+logs/*.log
+data/*.sqlite
+data/cache/
+scratch/
+test_locations.py
+
+# OS
+.DS_Store
+Thumbs.db
