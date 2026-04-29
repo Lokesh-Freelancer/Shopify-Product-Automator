@@ -20,6 +20,7 @@ from shopify.inventory_service import InventoryService
 from scraper.yorkwall_scraper import YorkwallScraper
 from shopify.utils import shopify_res
 from utils.image_doctor import ImageDoctor
+from shopify.graphql_client import ShopifyGraphQLClient
 
 class SyncService:
     def __init__(self, task_id=None):
@@ -38,6 +39,38 @@ class SyncService:
         
         # v1.0: Load Master SKU Cache for robust mapping
         self.master_sku_cache = self.scraper.cache if hasattr(self.scraper, 'cache') else {}
+
+    async def _ensure_metafield_definitions(self):
+        """
+        [v1.0] Automatically creates Metafield Definitions in Shopify Admin
+        using GraphQL (REST doesn't support this).
+        """
+        # Initialize a temporary GraphQL client for this task
+        gql_client = ShopifyGraphQLClient()
+        keys = ["color_family", "installation", "match_type", "material", "removability", "repeat", "roll_coverage", "roll_length", "roll_width", "washability"]
+        
+        mutation = """
+        mutation metafieldDefinitionCreate($definition: MetafieldDefinitionInput!) {
+          metafieldDefinitionCreate(definition: $definition) {
+            createdDefinition { id name key }
+            userErrors { field message }
+          }
+        }
+        """
+        
+        for key in keys:
+            name = key.replace("_", " ").title()
+            definition_input = {
+                "name": name,
+                "namespace": "custom",
+                "key": key,
+                "ownerType": "PRODUCT",
+                "type": "single_line_text_field"
+            }
+            try:
+                await gql_client.execute(mutation, {"definition": definition_input})
+            except Exception as e:
+                workflow_logger.debug(f"REST-Engine: Metafield definition check for {key} skipped: {e}")
 
     async def _prepare_product_payload(self, handle: str, group: pd.DataFrame, images_map: Dict[str, List[str]], existing_images: List = None):
         """Builds the Shopify REST API compatible product object."""
@@ -180,6 +213,10 @@ class SyncService:
         metrics = MetricsLogger("REST Sync Session").start()
         add_milestone(f"🚀 [REST ENGINE] Sync initiated for Task #{self.task_id if self.task_id else 'NEW'}", "info")
         workflow_logger.info(f"🎬 [REST ENGINE] Workflow started. Mode: REST | Inv: {self.default_inventory} | Type: {self.default_type}")
+        
+        # [v1.0] Ensure Shopify Admin has the required Metafield Definitions (using silent GraphQL call)
+        add_milestone("Checking Metafield Definitions in Shopify Admin...", "action")
+        await self._ensure_metafield_definitions()
         
         # 1. Load Data
         file_size = os.path.getsize(formatted_csv)

@@ -40,6 +40,39 @@ class GraphQLSyncService:
         self.scraper = YorkwallScraper()
         self.master_sku_cache = self.scraper.cache if hasattr(self.scraper, 'cache') else {}
 
+    async def _ensure_metafield_definitions(self):
+        """
+        [v1.0] Automatically creates Metafield Definitions in Shopify Admin
+        to ensure metafields are visible in the product dashboard.
+        """
+        keys = ["color_family", "installation", "match_type", "material", "removability", "repeat", "roll_coverage", "roll_length", "roll_width", "washability"]
+        
+        mutation = """
+        mutation metafieldDefinitionCreate($definition: MetafieldDefinitionInput!) {
+          metafieldDefinitionCreate(definition: $definition) {
+            createdDefinition { id name key }
+            userErrors { field message }
+          }
+        }
+        """
+        
+        for key in keys:
+            name = key.replace("_", " ").title()
+            definition_input = {
+                "name": name,
+                "namespace": "custom",
+                "key": key,
+                "ownerType": "PRODUCT",
+                "type": "single_line_text_field"
+            }
+            
+            try:
+                # We fire and ignore errors because if it already exists, Shopify will return a userError
+                # This ensures the Admin Panel has the 'Custom Data' slots ready.
+                await self.shopify.execute(mutation, {"definition": definition_input})
+            except Exception as e:
+                workflow_logger.debug(f"Metafield definition check for {key} skipped: {e}")
+
     async def _fetch_existing_variants(self, product_gid: str):
         query = """
         query getVariants($id: ID!) {
@@ -552,6 +585,10 @@ class GraphQLSyncService:
         # Initial status logging
         add_milestone(f"🚀 [GRAPHQL ENGINE] Sync initiated for Task #{self.task_id if self.task_id else 'NEW'}", "info")
         workflow_logger.info(f"⚙️ Settings active. Mode: GRAPHQL | Inventory: {self.inventory_limit} | Type: {self.default_type}")
+        
+        # [v1.0] Ensure Shopify Admin has the required Metafield Definitions
+        add_milestone("Checking Metafield Definitions in Shopify Admin...", "action")
+        await self._ensure_metafield_definitions()
         
         file_size = os.path.getsize(formatted_csv)
         file_size_fmt = f"{file_size / (1024*1024):.1f} MB" if file_size > 1024*1024 else f"{file_size / 1024:.1f} KB"
